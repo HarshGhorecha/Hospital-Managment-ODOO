@@ -1,0 +1,7 @@
+id,name,active
+patient_tag_mr,Mr,True
+patient_tag_mrs,Mrs,True
+patiemt_tag_child,Child,True
+patient_tag_adult,Adult,False
+
+

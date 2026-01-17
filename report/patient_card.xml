@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <template id="report_patient_id_card">
+        <t t-call="web.html_container">
+            <t t-call="web.external_layout">
+                <t t-foreach="docs" t-as="o">
+                    <div class="page">
+                        <div class="card col-6 mx-auto">
+
+                            <div class="card-body text-center">
+
+                                <img t-if="o.patient_id.image"
+                                    t-att-src="'data:image/png;base64,%s' % to_text(o.patient_id.image)"
+                                    class="rounded-circle img-thumbnail mb-3"
+                                    style="height:120px; width:120px;"/>
+
+                                <img t-if="not o.patient_id.image"
+                                    t-att-src="'/web/static/img/placeholder.png'"
+                                    class="rounded-circle img-thumbnail mb-3"
+                                    style="height:120px; width:120px;"/>
+
+                                <h5 class="card-title" t-esc="o.patient_id.name"/>
+
+                            </div>
+                            <ul class="list-group list-group-flush">
+                                <li class="list-group-item">
+                                    Gender: <span t-esc="o.gender"/>
+                                </li>
+                                <li class="list-group-item">
+                                    DOB: <span t-field="o.patient_id.dob"/>
+                                </li>
+                                <li class="list-group-item">
+                                    Appointment: <span t-field="o.appointment_time"/>
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+                </t>
+            </t>
+        </t>
+    </template>
+
+
+</odoo>

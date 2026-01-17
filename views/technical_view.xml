@@ -1,0 +1,36 @@
+<!-- This XML file does not appear to have any style information associated with it. The document tree is shown below. -->
+<odoo>
+<!--  FORM VIEW  -->
+    <record id="view_technical_form" model="ir.ui.view">
+        <field name="name">hospital.technical.form</field>
+        <field name="model">hospital.technical</field>
+        <field name="arch" type="xml">
+        <form string="Code Executor">
+        <group>
+        <field name="code" widget="ace" options="{'mode': 'python'}"/>
+        <field name="result" readonly="1"/>
+        </group>
+        <footer>
+        <button name="action_execute_test" type="object" string="Execute" class="btn-primary"/>
+        </footer>
+        </form>
+        </field>
+        </record>
+
+        <!--  ACTION  -->
+        <record id="action_code_executor" model="ir.actions.act_window">
+        <field name="name">Code Executor</field>
+        <field name="res_model">hospital.technical</field>
+        <field name="view_mode">form</field>
+        <field name="view_id" ref="view_technical_form"/>
+        <field name="target">current</field>
+        <field name="context">{'default_code': '# write python code here'}</field>
+    </record>
+<!--  MENU  -->
+    <menuitem
+        id="menu_code_executor"
+        name="Code Executor"
+        action="action_code_executor"
+        parent="menu_technical_master"
+        sequence="10"/>
+</odoo>

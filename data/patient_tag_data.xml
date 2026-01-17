@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="patient_tag_FIRST" model="patient.tag">
+        <field name="name">FIRST</field>
+    </record>
+
+    <record id="patient_tag_TWO" model="patient.tag">
+        <field name="name">TWO</field>
+    </record>
+
+    <record id="patient_tag_THREE" model="patient.tag">
+        <field name="name">THREE</field>
+    </record>
+
+    <record id="patient_tag_INACTIVE" model="patient.tag">
+        <field name="name">INACTIVE</field>
+        <field name="active" eval="False"/>
+    </record>
+
+</odoo>

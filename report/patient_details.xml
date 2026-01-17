@@ -1,0 +1,119 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <template id="report_patient_id_details">
+        <t t-foreach="docs" t-as="o">
+            <t t-call="web.html_container">
+                <t t-call="web.external_layout">
+
+                    <!-- ================= PAGE ================= -->
+                    <div class="page">
+
+                        <!-- ===== Header ===== -->
+                        <div class="row mb-3">
+                            <div class="col-12 text-center">
+                                <h2 style="color: #00A09D">Patient Report</h2>
+                                <hr/>
+                            </div>
+                        </div>
+
+                        <!-- ===== Patient Info ===== -->
+                        <div class="row">
+                            <div class="col-4 text-center">
+                                <img t-if="not o.image"
+                                     t-att-src="'/web/static/img/placeholder.png'"
+                                     class="rounded-circle img-thumbnail mb-3"
+                                     style="height:140px; width:120px;"/>
+
+                                <img t-if="o.image"
+                                     t-att-src="'data:image/png;base64,%s' % to_text(o.image)"
+                                     class="rounded-circle img-thumbnail mb-3"
+                                     style="height:140px; width:120px;"/>
+                            </div>
+
+                            <div class="col-8">
+                                <table class="table table-sm table-borderless">
+                                    <tr>
+                                        <th class="text-left">Name</th>
+                                        <td>: <span t-esc="o.name"/></td>
+                                    </tr>
+                                    <tr>
+                                        <th class="text-left">Age</th>
+                                        <td>: <span t-esc="o.age"/></td>
+                                    </tr>
+                                    <tr>
+                                        <th class="text-left">Gender</th>
+                                        <td>: <span t-esc="o.gender"/></td>
+                                    </tr>
+                                </table>
+                            </div>
+                        </div>
+
+                        <!-- ===== QR/BARCODE ===== -->
+                        <!-- <div>
+                            <img t-att-src="'/report/barcode/Code128/HARSH'" style="height:100px; width:100px;" alt="Barcode"/>
+                        </div>
+
+                        <div>
+                            <img t-att-src="'/report/barcode/QR/%o.name'" style="height:100px; width:100px;" alt="QR Code"/>
+                        </div>
+                         -->
+                        <br/>
+
+
+                        <!-- ===== Appointments ===== -->
+                        <t t-if="o.appointment_ids">
+                            <div class="mt-4">
+                                <h4 class="text-info">Appointments</h4>
+
+                                <table class="table table-bordered table-sm">
+                                    <thead class="thead-light">
+                                        <tr>
+                                            <th style="width:5%">#</th>
+                                            <th style="width:30%">Reference</th>
+                                            <th style="width:15%">Age</th>
+                                            <th style="width:30%">Doctor</th>
+                                        </tr>
+                                    </thead>
+
+                                    <tbody>
+                                        <t t-set="appointment_count" t-value="0"/>
+                                        <t t-foreach="o.appointment_ids" t-as="line">
+                                            <t t-set="appointment_count" t-value="appointment_count + 1"/>
+                                            <tr>
+                                                <td>
+                                                    <span t-esc="appointment_count"/>
+                                                </td>
+                                                <td>
+                                                    <span t-field="line.name"/>
+                                                </td>
+                                                <td>
+                                                    <span t-field="line.patient_id.age"/>
+                                                </td>
+                                                <td>
+                                                    <span t-field="line.doctor_id.name"/>
+                                                </td>
+                                            </tr>
+                                        </t>
+                                    </tbody>
+                                </table>
+
+                                <!-- ===== Total ===== -->
+                                <div class="alert alert-info d-flex justify-content-between mt-3" role="alert">
+                                        <span>Total Appointments:</span>
+                                        <strong><t t-esc="appointment_count"/></strong>
+                                </div>
+
+                                
+                            </div>
+                        </t>
+
+                    </div>
+                    <!-- ================= END PAGE ================= -->
+
+                </t>
+            </t>
+        </t>
+    </template>
+
+</odoo>

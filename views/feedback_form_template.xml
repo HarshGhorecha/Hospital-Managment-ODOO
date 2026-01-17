@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- FEEDBACK FORM -->
+    <template id="feedback_form_template">
+        <t t-call="website.layout">
+            <div class="container mt-5">
+                <h2>Give Your Feedback</h2>
+
+                <form action="/feedback/submit" method="post">
+                    <input type="hidden" name="csrf_token"
+                           t-att-value="request.csrf_token()"/>
+
+                    <div class="mb-3">
+                        <label>Name</label>
+                        <input type="text" name="name"
+                               class="form-control"/>
+                    </div>
+
+                    <div class="mb-3">
+                        <label>Email</label>
+                        <input type="email" name="email"
+                               class="form-control"/>
+                    </div>
+
+                    <div class="mb-3">
+                        <label>Rating</label>
+                        <select name="rating" class="form-control" required="1">
+                            <option value="">Select</option>
+                            <option value="1">⭐ Very Bad</option>
+                            <option value="2">⭐⭐ Bad</option>
+                            <option value="3">⭐⭐⭐ Average</option>
+                            <option value="4">⭐⭐⭐⭐ Good</option>
+                            <option value="5">⭐⭐⭐⭐⭐ Excellent</option>
+                        </select>
+                    </div>
+
+                    <div class="mb-3">
+                        <label>Feedback</label>
+                        <textarea name="feedback"
+                                  class="form-control"
+                                  required="1"></textarea>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary">
+                        Submit Feedback
+                    </button>
+                </form>
+            </div>
+        </t>
+    </template>
+
+    <!-- THANK YOU PAGE -->
+    <template id="feedback_thanks">
+        <t t-call="website.layout">
+            <div class="container mt-5 text-center">
+                <h2>Thank you! 🙏</h2>
+                <p>Your feedback has been submitted.</p>
+            </div>
+        </t>
+    </template>
+
+</odoo>

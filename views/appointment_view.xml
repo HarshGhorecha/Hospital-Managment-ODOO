@@ -1,0 +1,311 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- MARK AS DONE [server action] -->
+     <record id="action_mark_as_done" model="ir.actions.server">
+        <field name="name">Mark As Done</field>
+        <field name="type">ir.actions.server</field>
+        <field name="model_id" ref="model_hospital_appointment"/>
+        <field name="binding_model_id" ref="model_hospital_appointment"/>
+        <!-- <field name="binding_view_types">list,form</field> [IT WILL SHOW IN ALSO FORM VIEW'S ACTION]-->
+        <field name="binding_view_types">list</field>
+        <field name="state">code</field>
+        <field name="code">
+            for record in records:
+                if record.state == 'in_consultation':
+                    record.action_done()
+        </field>
+     </record>
+
+
+     <!-- CALENDAR VIEW -->
+     <record id="view_hospital_appointment_calendar" model="ir.ui.view">
+        <field name="name">hospital.appointment.calendar</field>
+        <field name="model">hospital.appointment</field>
+        <field name="arch" type="xml">
+            <calendar string="Appointments" date_start="booking_date" mode="month" date_delay="duration" color="state"  quick_add="False" hide_time="True" form_view_id="%(hg_hospital.view_hospital_appointment_form)d"
+            event_open_popup="True">
+                <field name="patient_id" filters="1" avatar_field="image"/>
+                <field name="state" invisible="1" filters="1"/>
+            </calendar>
+        </field>
+     </record>
+
+    <!--TREE VIEW [show the records]-->
+    <record id="view_hospital_appointment_tree" model="ir.ui.view">
+        <field name="name">hospital.appointment.tree</field>
+        <field name="model">hospital.appointment</field>
+        <field name="arch" type="xml">
+            <tree decoration-success="state == 'done'" decoration-info="state == 'draft'"
+                decoration-warning="state == 'in_consultation'" decoration-danger="state == 'cancel'" sample="1" multi_edit="1" >
+                <header>
+                    <button name="action_in_consultation" string="In Consultation" type="object" class="oe_highlight"></button>
+                </header>
+                <field name="name"/>
+                <field name="patient_id" string="Patient" />
+                <field name="doctor_id" widget="many2one_avatar_user"/>
+                <field name="gender" string="Gender" optional="hide" />
+                <field name="appointment_time" string="Appointment Time" optional="show" />
+                <field name="booking_date" string="Booking Date" />
+                <field name="activity_ids" widget="list_activity"/>
+                <field name="ref" string="Reference" />
+
+                <field name="state" 
+                decoration-success="state == 'done'"
+                decoration-info="state == 'draft'"
+                decoration-warning="state == 'in_consultation'"
+                decoration-danger="state == 'cancle'"
+                widget="badge"/>
+                
+                <button name="action_done" type="object" class="fa fa-check-circle  btn-success"
+                 attrs="{'invisible':[('state','!=','in_consultation')]}"/>
+                
+                 <button name="%(hg_hospital.action_cancel_appointment_wizard)d" type="action"
+                             states="draft,in_consultation"
+                             attrs ="{'invisible': [('state', 'not in', ('draft','in_consultation'))] }"
+                             context ="{'default_appointment_id': active_id, 'hide_appointment_id': 1}"
+                             class="fa fa-close btn-danger"/>
+
+                <groupby name="patient_id">
+                    <!-- action_test FUNCTION U HAVE TO CREATE IN patient_id'S >>COMODEL MODULE<< -->
+                    <button name="action_test" string="CLICK ME" type="object" class="oe_highlight"/>
+                    <button name="edit" string="edit" type="edit"></button>
+                </groupby>
+
+                <field name="progress" widget="progressbar"/>
+            </tree>
+        </field>
+    </record>
+
+    <!--SEARCH VIEW [for the searching ]-->
+    <record id="view_hospital_appointment_search" model="ir.ui.view">
+        <field name="name">hospital.appointment.search</field>
+        <field name="model">hospital.appointment</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="gender" />
+                <field name="doctor_id" />
+            </search>
+        </field>
+    </record>
+
+
+    <!--FORM VIEW -->
+    <record id="view_hospital_appointment_form" model="ir.ui.view">
+        <field name="name">hospital.appointment.from</field>
+        <field name="model">hospital.appointment</field>
+        <field name="arch" type="xml">
+            <!-- create ="0" delete="0" edit="0" [THESE ARE FOR DISABLE THE BUTTONS ADD IN THE <FORM TAG>] -->
+            <form>
+                <header>
+                    <button name="action_in_consultation"
+                            string="In Consultation"
+                            type="object"
+                            states="draft"
+                            class="oe_highlight"
+                            data-hotkey="z"/>
+
+                    <button name="action_done"
+                            string="Mark As Done"
+                            type="object"
+                            states="in_consultation"
+                            data-hotkey="d"/>
+                            
+                            
+                    <button name="action_send_mail"
+                            string="Send Mail"
+                            type="object"
+                            class="oe_highlight"
+                            data-hotkey="m"/>
+
+                    <!-- THIS IS THE REGULAR object BUTTON -->
+                    <!-- <button name="action_cancel"
+                            string="Cancel"
+                            type="object"
+                            states="draft,in_consultation"
+                            data-hotkey="x"/> -->
+
+                    <!-- THIS IS THE ACTION BUTTON USING [WIZARD ACTION] -->
+                     <button name="%(hg_hospital.action_cancel_appointment_wizard)d"
+                             string="Cancel"
+                             type="action"
+                             states="draft,in_consultation"
+                             context ="{'default_appointment_id': active_id, 'hide_appointment_id': 1}"
+                             data-hotkey="x"/>
+                             
+                    <!-- THIS IS THE OBJECT BUTTON USING [PYTHON FUNC.] -->
+                    <!-- <button name="action_cancel"
+                            string="Cancel"
+                            type="object"
+                            states="draft,in_consultation"
+                            data-hotkey="x"/> -->
+
+                    <button name="action_draft"
+                            string="Reset To Draft"
+                            type="object"
+                            states="cancel"
+                            class="oe_highlight"
+                            data-hotkey="v"/>
+
+                    <field name="state"
+                        widget="statusbar"
+                        statusbar_visible="draft,in_consultation,done"/>
+
+                            <!-- options="{'clickable' : true}" [THIS WILL MAKE THE STATE IS CLICKABLE]-->
+                </header>
+                <sheet>
+                    <div>
+                        <h1>
+                            <field name="name"/>
+                        </h1>
+                    </div>
+                    <div>
+                        <h1>
+                            PRIORITY: <field name="priority" widget="priority"/>
+                        </h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="patient_id" help="This fields show the patient's name" default_focus="1"/>
+                            <field name="ref" readonly="1" force_save="1"/>
+                            <field name="name" />
+                            <field name="operation_id"/>
+                            <field name="duration" />
+                            <field name="company_id" groups="base.group_multi_company"/>
+                            <field name="currency_id" groups="base.group_multi_currency"/> 
+                            <!-- OBJECT TYPE BUTTON -->
+                            <button name="object_type" string="Redirect Button" class="oe_highlight"
+                            type="object" confirm="Are you sure to redirect on url?"
+                            help="This Button open new url in new page"
+                            groups="base.group_no_one"/>
+                            
+                            <!-- ACTION TYPE BUTTON -->
+                            <button name="%(hg_hospital.action_hospital_female_patient)d"
+                            string="Action Button" class="oe_highlight" type="action"
+                            confirm="Are you sure to open the female patients records?"
+                            help="On clicking this button,You will be redirect to the female records "
+                            groups="base.group_no_one"/>
+                        </group>
+                        <group>
+                            <!-- groups="base.group_no_one" [HIDE THE FIELD AND SHOW ONLY THROUGH THE DEV.MOD] -->
+                            <field name="hide_sales_price" help="this checkbox will hide sales price" 
+                            groups="base.group_no_one"/>
+                            <field name="appointment_time" default_focus="1"/>
+                            <field name="gender" />
+                            <field name="booking_date" help="Date of Booking"/>
+                            <!-- widget="many2one_avatar ==>>[IT SHOW ONLY THE NAME OF USER NOT AVATER ICON]" -->
+                            <field name="doctor_id" widget="many2one_avatar_user"/>
+                            <!-- ===NOTE===:
+                                Use ONLY ONE default_focus in a form.
+                                Date/Datetime (calendar) widgets auto-steal focus on load,
+                                so never set default_focus on them.
+                                If multiple default_focus are set, the last valid one wins
+                                unless overridden by widget behavior.-->
+                            <!-- <field name="doctor_id" widget="many2one_avatar_user" default_focus="1"/> -->
+                        </group>
+                    </group>
+                    <notebook>
+
+                        <!-- widget="gauge"  -->
+                        <page name="progress" string="Gauge Progress">
+                            <field name="progress" string="Reference" widget="gauge"
+                            options="{'style': 'width:80px; height:80px;'}"/>
+                        </page>
+
+                        <!-- PercentPie  -->
+                        <!-- <page name="progress" string="Precentage Pie Progress">
+                            <field name="progress" string="Reference" widget="percentpie"/>
+                        </page> -->
+
+                        <page name="prescription" string="Prescription">
+                            <field name="prescription" placeholder="Enter Your Prescription Here..." 
+                            options="{'collaborative': True, 'resizable':True, 'codeview': True }"/>
+                        </page>
+                        <page name="pharmacy" string="Pharmacy">
+                            <field name="pharmacy_line_ids">
+                                <!-- editable = "top" [popup not will comes]
+                                Value	            Behavior
+                                editable="bottom"	➕ New row appears at bottom
+                                editable="top"	    ➕ New row appears at top 
+                                -->
+                                <tree editable="bottom">
+                                    <field name="product_id"/>
+                                    <field name="price_unit" widget="monetary"
+                                    attrs="{'column_invisible' : [('parent.hide_sales_price', '=', True)]}"/>
+                                    <field name="qty"/>
+                                    <field name="currency_id" invisible="1"/>
+                                    <field name="price_subtotal" />
+                                </tree>
+                                <form>
+                                    <group>
+                                        <field name="product_id"/>
+                                        <field name="price_unit"
+                                        attrs="{'column_invisible' : [('parent.hide_sales_price', '=', True)]}"/>
+                                        <field name="qty"/>
+                                    </group>
+                                </form> 
+                            </field>
+                        </page>
+                    </notebook>
+
+                    <!-- <notebook>
+                        <page name="progress" string="Precentage Pie Progress">
+                            <field name="progress" string="Reference" widget="percentpie"/>
+                        </page>
+                    </notebook> -->
+                    
+                </sheet>
+                <!-- CHATTER -->
+                <div class="oe_chatter">
+                    <field name="message_follower_ids"/>
+                    <field name="activity_ids"/>
+                    <field name="message_ids"/>
+                </div>
+            </form>
+        </field>
+    </record>
+
+    <!-- ACTIVITY -->
+    <record id="view_hospital_appointment_activity" model="ir.ui.view">
+        <field name="name">hospital.appointment.activity</field>
+        <field name="model">hospital.appointment</field>
+        <field name="arch" type="xml">
+            <activity string="Appointments">
+                <field name="ref"/>
+                <field name="patient_id"/>
+                <templates>
+                    <div t-name="activity-box">
+                        <img t-att-src="activity_image('hospital.patient', 'image', record.patient_id.raw_value)"
+                            t-att-title="record.patient_id.value" t-att-alt="record.patient_id.value"/>
+                        <div>
+                            <field name="ref" display="full"/>
+                        </div>
+                    </div>
+                </templates>
+            </activity>
+        </field>
+    </record>
+
+    <!--ACTION-->
+    <record id="action_hospital_appointment" model="ir.actions.act_window">
+        <field name="name">Appointment</field>
+        <field name="type">ir.actions.act_window</field>
+        <field name="res_model">hospital.appointment</field>
+        <field name="view_mode">tree,form,activity,calendar</field>
+        <field name="context">{}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                CREATE YOUR FIRST APPOINTMENT...
+            </p>
+        </field>
+    </record>
+
+    <!--SUB MENUITEM-->
+    <menuitem
+       id="menu_appointment"
+       name="Appointments"
+       action="action_hospital_appointment"
+       parent="menu_appointment_master"
+       sequence="30"/>
+
+</odoo>
